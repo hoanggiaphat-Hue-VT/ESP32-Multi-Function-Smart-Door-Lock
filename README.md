@@ -1,40 +1,31 @@
-# ESP32-Fingerprint-RFID-Door-Lock
+Thiết kế bộ khoá cửa nhiều chức năng sử dụng các module: AS608 (cảm biến vân tay), keypad, RC522 (rfid), OLED SSD1306 (hiển thị UI), servo (mô phỏng chốt cửa) với bộ điều khiển trung tâm là ESP32
 
-## Giới thiệu
-Hệ thống khóa cửa đa chức năng sử dụng ESP32 làm bộ điều khiển trung tâm, tích hợp các phương thức xác thực bằng vân tay, thẻ RFID và mã PIN. Hệ thống hỗ trợ quản lý người dùng, hiển thị giao diện trên OLED và mô phỏng cơ chế đóng/mở cửa bằng servo.
+MÔ TẢ CHI TIẾT:
+   - 20 user (slot 1..20).
+   - Mỗi user có:
+       + UID thẻ RFID
+       + ID vân tay
+   - Lưu vĩnh viễn (MASTER_PIN, ADMIN_PIN, users[]) bằng Preferences của ESP32.
 
-## Tính năng
-- Xác thực bằng vân tay thông qua cảm biến AS608.
-- Xác thực bằng thẻ RFID thông qua RC522.
-- Nhập mã PIN bằng keypad.
-- Hiển thị trạng thái và giao diện quản lý trên OLED SSD1306.
-- Điều khiển servo SG90 mô phỏng chốt khóa cửa.
-- Quản lý tối đa 20 người dùng, mỗi người dùng có ID vân tay và UID thẻ RFID.
-- Thêm, xóa người dùng và thay đổi MASTER PIN, ADMIN PIN.
-- Lưu trữ dữ liệu lâu dài bằng ESP32 Preferences.
-- Sử dụng Watchdog Timer nhằm giám sát hoạt động hệ thống.
+   MENU ADMIN qua keypad:
+     - Nhấn A (ở trạng thái thường) -> nhập ADMIN PIN -> vào chế độ Admin
+     - Trong Admin:
+         A = Add user (chọn slot 01-20) -> A=Card, B=Finger
+         B = Delete user (chọn slot 01-20) -> xóa all / card / FP
+         C = Đổi MASTER PIN (nhập 2 lần để xác nhận)
+         D = Đổi ADMIN PIN (nhập 2 lần để xác nhận)
 
-## Phần cứng
-| Linh kiện | Chức năng |
-|---|---|
-| ESP32 | Bộ điều khiển trung tâm |
-| AS608 | Cảm biến vân tay |
-| RC522 | Đầu đọc thẻ RFID |
-| Keypad PCF8574 | Nhập PIN và điều hướng menu |
-| OLED SSD1306 | Hiển thị giao diện |
-| SG90 | Mô phỏng chốt cửa |
+   PHẦN CỨNG:
+     - ESP32
+     - OLED SSD1306 I2C (addr 0x3C)
+     - Keypad I2C (PCF8574, addr 0x20)
+     - RC522 RFID: SS=5, RST=4, SPI: SCK=18, MISO=19, MOSI=23
+     - Cảm biến vân tay AS608: UART2 (RX=16, TX=17)
+     - Servo SG90 điều khiển chốt cửa: SERVO_PIN = 13
 
-## Công nghệ sử dụng
-- Arduino Framework
-- UART, SPI, I2C
-- ESP32 Preferences
-- Task Watchdog Timer
+   Watchdog Timer:
+     - Dùng Task Watchdog của ESP32, timeout = 10 giây.
+     - Mỗi vòng loop + các đoạn chờ lâu đều gọi esp_task_wdt_reset().
 
-## Thành viên nhóm
-- Huỳnh Trần Tiến Thịnh
-- Đỗ Thanh Sơn
-- Hoàng Gia Phát
-
-## Mục đích
-Dự án được thực hiện nhằm tìm hiểu lập trình Embedded Software trên ESP32, giao tiếp với các ngoại vi và xây dựng hệ thống kiểm soát truy cập đa phương thức.
-
+   Idle animation:
+     - Khi hệ thống rảnh (không admin, không gõ PIN) sẽ vẽ thanh trắng chạy qua lại ở dòng dưới cùng.
